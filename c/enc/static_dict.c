@@ -73,18 +73,19 @@ static BROTLI_BOOL BrotliFindAllStaticDictionaryMatchesFor(
     const BrotliEncoderDictionary* dictionary, const uint8_t* data,
     size_t min_length, size_t max_length, uint32_t* matches) {
   BROTLI_BOOL has_found_match = BROTLI_FALSE;
+  max_length = BROTLI_MIN(
+      size_t, BROTLI_MAX_STATIC_DICTIONARY_MATCH_LEN, max_length);
 #if defined(BROTLI_EXPERIMENTAL)
   if (dictionary->has_words_heavy) {
     const BrotliTrieNode* node = &dictionary->trie.root;
     size_t l = 0;
-    while (node && l < max_length) {
-      uint8_t c;
+    while (node && l <= max_length) {
       if (l >= min_length && node->len_) {
         AddMatch(node->idx_, l, node->len_, matches);
         has_found_match = BROTLI_TRUE;
       }
-      c = data[l++];
-      node = BrotliTrieSub(&dictionary->trie, node, c);
+      if (l == max_length) break;
+      node = BrotliTrieSub(&dictionary->trie, node, data[l++]);
     }
     return has_found_match;
   }
