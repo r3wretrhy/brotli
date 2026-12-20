@@ -106,4 +106,12 @@ function test::brotli_cli::concatenated() {
   EXPECT_FILE_CONTENT_EQ full.orig full.unbr
 }
 
+function test::brotli_cli::invalid_key_value_option() {
+  EXPECT_FAIL "${BROTLI} --=SGVsbG8= text.orig -o text.br"
+  EXPECT_FAIL "${BROTLI} --c=SGVsbG8= text.orig -o text.br"
+  EXPECT_FAIL "${BROTLI} --q=5 text.orig -o text.br"
+  EXPECT_FAIL "${BROTLI} --l=16 text.orig -o text.br"
+  EXPECT_SUCCEED "${BROTLI} --quality=5 --lgwin=16 -fk text.orig -o text.br"
+}
+
 gbash::unit::main "$@"
