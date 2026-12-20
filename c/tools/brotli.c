@@ -267,6 +267,12 @@ static BROTLI_BOOL CheckAlias(const char* name, const char* alias) {
   return BROTLI_FALSE;
 }
 
+static BROTLI_BOOL MatchKey(const char* expected, const char* arg,
+                            size_t key_len) {
+  return TO_BROTLI_BOOL(strlen(expected) == key_len &&
+                        strncmp(expected, arg, key_len) == 0);
+}
+
 static Command ParseParams(Context* params) {
   int argc = params->argc;
   char** argv = params->argv;
@@ -601,7 +607,7 @@ static Command ParseParams(Context* params) {
         }
         key_len = (size_t)(value - arg);
         value++;
-        if (strncmp("comment", arg, key_len) == 0) {
+        if (MatchKey("comment", arg, key_len)) {
           if (comment_set) {
             fprintf(stderr, "comment already set\n");
             return COMMAND_INVALID;
@@ -612,13 +618,13 @@ static Command ParseParams(Context* params) {
             return COMMAND_INVALID;
           }
           comment_set = BROTLI_TRUE;
-        } else if (strncmp("dictionary", arg, key_len) == 0) {
+        } else if (MatchKey("dictionary", arg, key_len)) {
           if (params->dictionary_path) {
             fprintf(stderr, "dictionary path already set\n");
             return COMMAND_INVALID;
           }
           params->dictionary_path = value;
-        } else if (strncmp("lgwin", arg, key_len) == 0) {
+        } else if (MatchKey("lgwin", arg, key_len)) {
           if (lgwin_set) {
             fprintf(stderr, "lgwin parameter already set\n");
             return COMMAND_INVALID;
@@ -635,7 +641,7 @@ static Command ParseParams(Context* params) {
                     params->lgwin, BROTLI_MIN_WINDOW_BITS);
             return COMMAND_INVALID;
           }
-        } else if (strncmp("large_window", arg, key_len) == 0) {
+        } else if (MatchKey("large_window", arg, key_len)) {
           /* This option is intentionally not mentioned in help. */
           if (lgwin_set) {
             fprintf(stderr, "lgwin parameter already set\n");
@@ -653,14 +659,14 @@ static Command ParseParams(Context* params) {
                     params->lgwin, BROTLI_MIN_WINDOW_BITS);
             return COMMAND_INVALID;
           }
-        } else if (strncmp("output", arg, key_len) == 0) {
+        } else if (MatchKey("output", arg, key_len)) {
           if (output_set) {
             fprintf(stderr,
                     "write to standard output already set (--output)\n");
             return COMMAND_INVALID;
           }
           params->output_path = value;
-        } else if (strncmp("quality", arg, key_len) == 0) {
+        } else if (MatchKey("quality", arg, key_len)) {
           if (quality_set) {
             fprintf(stderr, "quality already set\n");
             return COMMAND_INVALID;
@@ -671,7 +677,7 @@ static Command ParseParams(Context* params) {
             fprintf(stderr, "error parsing quality value [%s]\n", value);
             return COMMAND_INVALID;
           }
-        } else if (strncmp("suffix", arg, key_len) == 0) {
+        } else if (MatchKey("suffix", arg, key_len)) {
           if (suffix_set) {
             fprintf(stderr, "suffix already set\n");
             return COMMAND_INVALID;
