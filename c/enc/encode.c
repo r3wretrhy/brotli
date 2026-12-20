@@ -1873,7 +1873,22 @@ BROTLI_BOOL BROTLI_COLD BrotliEncoderAttachPreparedDictionary(
         attached->contextual.dict[0]->hash_table_lengths ==
         kStaticDictionaryHashLengths;
     size_t i;
+    size_t total_size;
     if (state->is_initialized_) return BROTLI_FALSE;
+    if (!new_default && !was_default) return BROTLI_FALSE;
+    if (attached->compound.num_chunks >
+        SHARED_BROTLI_MAX_COMPOUND_DICTS - current->compound.num_chunks) {
+      return BROTLI_FALSE;
+    }
+    total_size = current->compound.total_size;
+    for (i = 0; i < attached->compound.num_chunks; i++) {
+      const PreparedDictionary* chunk = attached->compound.chunks[i];
+      if (!chunk ||
+          chunk->source_size > SHARED_BROTLI_MAX_RAW_DICT_SIZE - total_size) {
+        return BROTLI_FALSE;
+      }
+      total_size += chunk->source_size;
+    }
     current->max_quality =
         BROTLI_MIN(int, current->max_quality, attached->max_quality);
     for (i = 0; i < attached->compound.num_chunks; i++) {
@@ -1883,7 +1898,6 @@ BROTLI_BOOL BROTLI_COLD BrotliEncoderAttachPreparedDictionary(
       }
     }
     if (!new_default) {
-      if (!was_default) return BROTLI_FALSE;
       /* Copy by value, but then set num_instances_ to 0 because their memory
       is managed by attached, not by current */
       current->contextual = attached->contextual;
